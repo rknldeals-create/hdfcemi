@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/auth/telegram",
+      "destination": "/api/auth/telegram"
+    },
+    {
+      "source": "/auth/telegram/callback",
+      "destination": "/api/auth/callback"
+    },
+    {
+      "source": "/auth/logout",
+      "destination": "/api/auth/logout"
+    }
+  ]
+}

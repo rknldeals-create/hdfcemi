@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HDFC EMI Cancellation Mail Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="background-glow glow-left"></div>
+    <div class="background-glow glow-right"></div>
+
+    <div class="page-shell">
+      <div id="toast" class="toast hidden"></div>
+
+      <section id="auth-view" class="auth-view">
+        <div class="auth-card">
+          <p class="eyebrow">HDFC EMI Cancellation</p>
+          <h1>Continue with Telegram</h1>
+          <p class="auth-copy">Member access only.</p>
+          <button id="telegram-login-btn" class="primary-btn auth-btn" type="button">
+            Login with Telegram
+          </button>
+          <p class="auth-hint">If the account is already in the channel, the app opens immediately.</p>
+        </div>
+      </section>
+
+      <section id="app-view" class="app-view hidden">
+        <header class="app-topbar">
+          <div>
+            <p class="eyebrow">HDFC EMI Cancellation</p>
+            <h1>Create the email</h1>
+          </div>
+
+          <div class="member-pill">
+            <div>
+              <strong id="member-name">Telegram User</strong>
+              <p id="member-username">@username</p>
+            </div>
+            <button id="logout-btn" class="ghost-btn" type="button">Logout</button>
+          </div>
+        </header>
+
+        <main class="workspace-shell">
+          <section class="panel composer-panel">
+            <div class="panel-head">
+              <p class="section-label">Details</p>
+              <h2>Prepare the request.</h2>
+            </div>
+
+            <div id="compose-state">
+              <form id="mail-form" class="mail-form" novalidate>
+                <label>
+                  Cardholder Name
+                  <input id="name" name="name" type="text" placeholder="Rahul Sharma" required />
+                </label>
+                <label>
+                  Date of Birth
+                  <input id="dob" name="dob" type="text" placeholder="DD/MM/YYYY" required />
+                </label>
+                <label>
+                  Last 4 Digits of Card
+                  <input id="cardLast4" name="cardLast4" type="text" placeholder="1234" maxlength="4" required />
+                </label>
+                <label>
+                  EMI Amount
+                  <input id="amount" name="amount" type="number" min="0" step="0.01" placeholder="2500" required />
+                </label>
+                <label>
+                  EMI Number / Transaction ID
+                  <input id="transactionId" name="transactionId" type="text" placeholder="EMI123456789" required />
+                </label>
+                <label>
+                  Contact Number
+                  <input id="contactNumber" name="contactNumber" type="tel" placeholder="9876543210" required />
+                </label>
+
+                <div class="form-actions">
+                  <button id="generate-draft-btn" class="primary-btn" type="submit">Prepare Email</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="ready-state" class="ready-state hidden">
+              <p class="ready-tag">Draft Ready</p>
+              <h2>Choose the next step.</h2>
+              <p id="ready-summary" class="ready-summary">
+                The email draft is prepared and ready to open or copy.
+              </p>
+              <span id="recipient-chip" class="chip">To: customerservices.cards@hdfcbank.com</span>
+
+              <div class="ready-actions">
+                <button id="open-email-btn" class="primary-btn" type="button">Open Email</button>
+                <button id="copy-content-btn" class="secondary-btn" type="button">Copy Content</button>
+                <button id="next-email-btn" class="ghost-btn" type="button">Next Email</button>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <div id="membership-overlay" class="membership-overlay hidden">
+          <div class="membership-card">
+            <p class="section-label">Member Access</p>
+            <h2 id="overlay-title">Join the Telegram channel to unlock this tool.</h2>
+            <p id="overlay-copy" class="overlay-copy">
+              Use the same Telegram account, join the channel, then check again.
+            </p>
+
+            <div class="overlay-actions">
+              <a id="join-group-btn" class="primary-btn" href="#" target="_blank" rel="noreferrer">
+                Join Channel
+              </a>
+              <button id="refresh-status-btn" class="secondary-btn" type="button">I've Joined</button>
+              <button id="overlay-logout-btn" class="ghost-btn" type="button">Logout</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
