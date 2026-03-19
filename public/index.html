@@ -23,11 +23,11 @@
         <div class="auth-card">
           <p class="eyebrow">HDFC EMI Cancellation</p>
           <h1>Continue with Telegram</h1>
-          <p class="auth-copy">Member access only.</p>
+          <p class="auth-copy">Member-only access.</p>
           <button id="telegram-login-btn" class="primary-btn auth-btn" type="button">
             Login with Telegram
           </button>
-          <p class="auth-hint">If the account is already in the channel, the app opens immediately.</p>
+          <p class="auth-hint">If the 2000-member goal is complete and your account is in the channel, the app opens immediately.</p>
         </div>
       </section>
 
@@ -106,17 +106,43 @@
 
         <div id="membership-overlay" class="membership-overlay hidden">
           <div class="membership-card">
-            <p class="section-label">Member Access</p>
-            <h2 id="overlay-title">Join the Telegram channel to unlock this tool.</h2>
+            <p class="section-label">Unlock Goal</p>
+            <h2 id="overlay-title">Join the Telegram channel and help complete the goal.</h2>
             <p id="overlay-copy" class="overlay-copy">
               Use the same Telegram account, join the channel, then check again.
             </p>
+
+            <div class="goal-block">
+              <div class="goal-meta">
+                <div>
+                  <p class="section-label">Community Progress</p>
+                  <strong id="goal-progress-count" class="goal-progress-count">0 / 2000</strong>
+                  <p id="goal-remaining" class="goal-remaining">2000 more members needed.</p>
+                </div>
+              </div>
+              <div class="goal-track" aria-hidden="true">
+                <span id="goal-progress-bar" class="goal-progress-bar"></span>
+              </div>
+            </div>
+
+            <div class="referral-panel">
+              <div class="referral-head">
+                <div>
+                  <p class="section-label">Share Link</p>
+                  <p id="referral-copy" class="overlay-copy referral-copy">
+                    Share the app link to bring more members into the channel.
+                  </p>
+                </div>
+                <button id="copy-referral-btn" class="secondary-btn" type="button">Copy Link</button>
+              </div>
+              <input id="referral-link" class="referral-input" type="text" value="" readonly />
+            </div>
 
             <div class="overlay-actions">
               <a id="join-group-btn" class="primary-btn" href="#" target="_blank" rel="noreferrer">
                 Join Channel
               </a>
-              <button id="refresh-status-btn" class="secondary-btn" type="button">I've Joined</button>
+              <button id="refresh-status-btn" class="secondary-btn" type="button">Check Access</button>
               <button id="overlay-logout-btn" class="ghost-btn" type="button">Logout</button>
             </div>
           </div>

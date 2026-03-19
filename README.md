@@ -4,7 +4,9 @@ This project creates a Telegram-gated website that:
 
 - authenticates users with Telegram
 - verifies whether they joined your Telegram channel or group
-- unlocks the email generator as soon as the Telegram account is confirmed as a member
+- checks the live Telegram member count against a global community goal
+- unlocks the email generator only when the account is a member and the goal has been reached
+- includes a share link so users can invite more people until the goal is reached
 - generates a prefilled HDFC EMI cancellation email and opens the user's email client
 
 ## What is included
@@ -12,9 +14,9 @@ This project creates a Telegram-gated website that:
 - A Node.js local dev server with no external runtime dependencies
 - Vercel-compatible serverless API routes
 - Telegram login flow using Telegram's current OIDC endpoints
-- Telegram Bot API checks for `getChatMember`
-- A stateless session flow that does not depend on local runtime storage
-- A responsive frontend for the Telegram gate and email generator
+- Telegram Bot API checks for `getChatMember` and `getChatMemberCount`
+- A signed-cookie session flow
+- A responsive frontend for the goal gate and email generator
 
 ## Setup
 
@@ -42,6 +44,7 @@ npm start
 - `TELEGRAM_GROUP_CHAT_ID`
 - `TELEGRAM_GROUP_URL`
 - `TELEGRAM_BOT_USERNAME`
+- `COMMUNITY_GOAL`
 - `HDFC_EMAIL`
 
 4. Set `APP_URL` to your real Vercel production URL or your custom domain
@@ -76,6 +79,8 @@ Set these in `.env`:
 
 For reliable membership verification, Telegram's Bot API says `getChatMember` is only guaranteed to work if the bot is an administrator in the chat. Make the bot an admin in the group you want to check.
 
+To read the live member count through `getChatMemberCount`, the same bot setup is required.
+
 ## Environment variables
 
 | Variable | Purpose |
@@ -89,6 +94,7 @@ For reliable membership verification, Telegram's Bot API says `getChatMember` is
 | `TELEGRAM_GROUP_CHAT_ID` | Group username like `@yourgroupusername` or numeric chat id |
 | `TELEGRAM_GROUP_URL` | Group invite / public URL |
 | `TELEGRAM_BOT_USERNAME` | Your bot username |
+| `COMMUNITY_GOAL` | Global Telegram member target required before anyone can unlock the generator |
 | `HDFC_EMAIL` | Destination email, default `customerservices.cards@hdfcbank.com` |
 
 ## Important product note

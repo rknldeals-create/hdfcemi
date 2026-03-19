@@ -18,6 +18,12 @@ const elements = {
   membershipOverlay: document.getElementById("membership-overlay"),
   overlayTitle: document.getElementById("overlay-title"),
   overlayCopy: document.getElementById("overlay-copy"),
+  goalProgressCount: document.getElementById("goal-progress-count"),
+  goalRemaining: document.getElementById("goal-remaining"),
+  goalProgressBar: document.getElementById("goal-progress-bar"),
+  referralCopy: document.getElementById("referral-copy"),
+  referralLink: document.getElementById("referral-link"),
+  copyReferralBtn: document.getElementById("copy-referral-btn"),
   composeState: document.getElementById("compose-state"),
   readyState: document.getElementById("ready-state"),
   mailForm: document.getElementById("mail-form"),
@@ -47,6 +53,7 @@ function wireEvents() {
   elements.logoutBtn.addEventListener("click", logout);
   elements.overlayLogoutBtn.addEventListener("click", logout);
   elements.refreshStatusBtn.addEventListener("click", refreshStatus);
+  elements.copyReferralBtn.addEventListener("click", copyShareLink);
   elements.mailForm.addEventListener("submit", prepareDraft);
   elements.openEmailBtn.addEventListener("click", openEmailClient);
   elements.copyContentBtn.addEventListener("click", copyTemplate);
@@ -64,7 +71,7 @@ async function loadConfig() {
     elements.telegramLoginBtn.disabled = true;
     elements.telegramLoginBtn.textContent = "Telegram login not configured";
     showToast(
-      "Configure TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in .env before using live Telegram login.",
+      "Configure TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET before using Telegram login.",
       false
     );
   }
@@ -91,35 +98,116 @@ function renderSession() {
 
   elements.authView.classList.add("hidden");
   elements.appView.classList.remove("hidden");
-  elements.memberName.textContent = user.fullName || user.firstName || "Telegram User";
+  elements.memberName.textContent = user.fullName || "Telegram User";
   elements.memberUsername.textContent = user.username
     ? `@${user.username}`
     : "Telegram account connected";
 
+  updateGoalProgress(access);
+  updateSharePanel(access);
+
   if (!access.telegramCheckEnabled) {
     showOverlay(
       "Telegram setup is incomplete.",
-      "The login worked, but the bot cannot verify membership until the server configuration is fixed."
+      "The login worked, but the bot cannot verify channel membership until the server configuration is fixed."
     );
     setFormEnabled(false);
     renderDraftState();
     return;
   }
 
-  if (access.isMember) {
+  if (access.unlocked) {
     hideOverlay();
     setFormEnabled(true);
     renderDraftState();
     return;
   }
 
-  showOverlay(
-    "Join the Telegram channel to unlock this tool.",
-    access.telegramCheckError ||
-      "Use the same Telegram account, join the channel, then tap I've Joined."
-  );
+  const lockedState = buildLockedState(access);
+  showOverlay(lockedState.title, lockedState.copy);
+  elements.joinGroupBtn.classList.toggle("hidden", lockedState.hideJoinButton);
+  elements.refreshStatusBtn.textContent = lockedState.refreshLabel;
   setFormEnabled(false);
   renderDraftState();
+}
+
+function buildLockedState(access) {
+  const goal = access.communityGoal || state.config.communityGoal || 2000;
+
+  if (access.telegramCheckError) {
+    return {
+      title: "Membership could not be verified right now.",
+      copy: "Telegram returned a verification error. Try again in a moment. If it keeps happening, check the bot access in the channel.",
+      hideJoinButton: Boolean(access.isMember),
+      refreshLabel: access.isMember ? "Refresh Progress" : "Check Access"
+    };
+  }
+
+  if (access.communityCountError) {
+    return {
+      title: "The goal progress could not be checked right now.",
+      copy: "The app stays locked until the Telegram member count can be verified again. Try again in a minute.",
+      hideJoinButton: Boolean(access.isMember),
+      refreshLabel: access.isMember ? "Refresh Progress" : "Check Access"
+    };
+  }
+
+  if (!access.isMember && access.communityGoalReached) {
+    return {
+      title: "The goal is complete. Join the Telegram channel to continue.",
+      copy: "Use the same Telegram account, join the channel, then check access again.",
+      hideJoinButton: false,
+      refreshLabel: "I've Joined"
+    };
+  }
+
+  if (!access.isMember) {
+    return {
+      title: "Join the Telegram channel and help complete the goal.",
+      copy: `This account still needs to join the channel. The generator unlocks for everyone only after ${goal} members are reached.`,
+      hideJoinButton: false,
+      refreshLabel: "I've Joined"
+    };
+  }
+
+  return {
+    title: `${goal}-member goal in progress.`,
+    copy: `This account is verified. The generator unlocks for everyone once the channel reaches ${goal} members. Share the app link to help close the gap.`,
+    hideJoinButton: true,
+    refreshLabel: "Refresh Progress"
+  };
+}
+
+function updateGoalProgress(access) {
+  const goal = Math.max(access.communityGoal || state.config.communityGoal || 2000, 1);
+  const currentCount =
+    typeof access.currentMemberCount === "number" && Number.isFinite(access.currentMemberCount)
+      ? access.currentMemberCount
+      : 0;
+  const percent = Math.max(0, Math.min((currentCount / goal) * 100, 100));
+
+  elements.goalProgressCount.textContent = `${currentCount} / ${goal}`;
+  elements.goalProgressBar.style.width = `${percent}%`;
+
+  if (access.communityGoalReached) {
+    elements.goalRemaining.textContent =
+      "Goal reached. Membership verification is the only remaining step.";
+    return;
+  }
+
+  if (access.communityCountError) {
+    elements.goalRemaining.textContent = "Progress is temporarily unavailable.";
+    return;
+  }
+
+  const remaining = Math.max(access.remainingMembers || goal - currentCount, 0);
+  elements.goalRemaining.textContent = `${remaining} more members needed to unlock the generator.`;
+}
+
+function updateSharePanel(access) {
+  elements.referralLink.value = access.shareUrl || window.location.origin;
+  elements.referralCopy.textContent =
+    "Share the app link. The generator unlocks automatically for everyone once the channel reaches the goal.";
 }
 
 function showOverlay(title, copy) {
@@ -159,12 +247,18 @@ async function refreshStatus() {
     state.session = await response.json();
     renderSession();
 
-    if (state.session?.access?.isMember) {
+    if (state.session?.access?.unlocked) {
       showToast("Access unlocked.", true);
+    } else if (!state.session?.access?.communityGoalReached) {
+      showToast("Goal is still in progress.", false);
+    } else if (!state.session?.access?.isMember) {
+      showToast("This Telegram account still needs to join the channel.", false);
     }
   } finally {
     elements.refreshStatusBtn.disabled = false;
-    elements.refreshStatusBtn.textContent = "I've Joined";
+    if (state.session?.access && !state.session.access.unlocked) {
+      elements.refreshStatusBtn.textContent = buildLockedState(state.session.access).refreshLabel;
+    }
   }
 }
 
@@ -235,7 +329,7 @@ function prepareDraft(event) {
   event.preventDefault();
 
   if (!state.session?.access?.unlocked) {
-    showToast("Join the Telegram channel first.", false);
+    showToast(getLockedToast(), false);
     return;
   }
 
@@ -247,6 +341,27 @@ function prepareDraft(event) {
   renderDraftState();
 }
 
+function getLockedToast() {
+  const access = state.session?.access;
+  if (access?.telegramCheckError) {
+    return "Telegram could not verify this account right now. Try again in a moment.";
+  }
+
+  if (access?.communityCountError) {
+    return "The community goal could not be checked right now. Try again shortly.";
+  }
+
+  if (!access?.isMember) {
+    return "Join the Telegram channel with the same account first.";
+  }
+
+  if (!access.communityGoalReached) {
+    return `${access.remainingMembers || state.config.communityGoal || 2000} more members are needed before the app unlocks.`;
+  }
+
+  return "Access is still locked.";
+}
+
 async function copyTemplate() {
   if (!state.session?.access?.unlocked || !state.draft) {
     showToast("Prepare the email first.", false);
@@ -255,6 +370,17 @@ async function copyTemplate() {
 
   await navigator.clipboard.writeText(state.draft.body);
   showToast("Email template copied.", true);
+}
+
+async function copyShareLink() {
+  const shareUrl = state.session?.access?.shareUrl;
+  if (!shareUrl) {
+    showToast("Share link is not ready yet.", false);
+    return;
+  }
+
+  await navigator.clipboard.writeText(shareUrl);
+  showToast("Share link copied.", true);
 }
 
 function openEmailClient() {
